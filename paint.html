@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PixelScore — Paint Mode</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="paint.css">
+</head>
+<body>
+  <div id="paint-stage">
+
+    <div id="paint-top">
+      <h1>PixelScore <span style="opacity:0.4;font-weight:400">/ paint</span></h1>
+      <div class="nav-links">
+        <a href="index.html">Image mode</a>
+        <a href="doc-en.html">Docs</a>
+      </div>
+    </div>
+
+    <div id="paint-area">
+      <div id="canvas-container"></div>
+
+      <div id="paint-hint">
+        <h2>Paint to compose</h2>
+        <p>Each stroke shapes the music. Start painting.</p>
+      </div>
+
+      <div id="paint-info">
+        <div class="info-row"><span style="min-width:28px">LUM</span><span class="info-bar" id="pi-lum" style="width:0"></span><span class="info-val" id="pv-lum">—</span></div>
+        <div class="info-row"><span style="min-width:28px">SAT</span><span class="info-bar" id="pi-sat" style="width:0"></span><span class="info-val" id="pv-sat">—</span></div>
+        <div class="info-row"><span style="min-width:28px">EDG</span><span class="info-bar" id="pi-edg" style="width:0"></span><span class="info-val" id="pv-edg">—</span></div>
+        <div class="info-row"><span style="min-width:28px">HUE</span><span id="pi-hue-dot" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#666"></span><span class="info-val" id="pv-hue">—</span></div>
+        <div class="info-row" style="margin-top:6px;border-top:1px solid #333;padding-top:4px">
+          <span id="pi-scale" style="opacity:0.8">—</span>
+        </div>
+        <div class="info-row" style="margin-top:4px;border-top:1px solid #333;padding-top:4px">
+          <span style="min-width:28px">BLB</span><span class="info-val" id="pv-blobs">—</span>
+        </div>
+        <div class="info-row">
+          <span style="min-width:28px">DIR</span><span class="info-val" id="pv-dir">—</span>
+        </div>
+        <div class="info-row">
+          <span style="min-width:28px">SYM</span><span class="info-bar" id="pi-sym" style="width:0"></span><span class="info-val" id="pv-sym">—</span>
+        </div>
+        <div class="info-row">
+          <span style="min-width:28px">SPD</span><span class="info-bar" id="pi-spd" style="width:0"></span><span class="info-val" id="pv-spd">—</span>
+        </div>
+      </div>
+
+      <div id="layer-indicators">
+        <span class="layer-dot" id="ld-pad"><span class="layer-dot-circle"></span>pad</span>
+        <span class="layer-dot" id="ld-melody"><span class="layer-dot-circle" style="background:#6b8aff"></span>melody</span>
+        <span class="layer-dot" id="ld-bass"><span class="layer-dot-circle" style="background:#4ecdc4"></span>bass</span>
+        <span class="layer-dot" id="ld-drums"><span class="layer-dot-circle" style="background:#ff4444"></span>drums</span>
+      </div>
+    </div>
+
+    <div id="paint-toolbar">
+      <div class="tool-group">
+        <button class="color-btn active" data-color="#EF9F27" style="background:#EF9F27" title="Orange"></button>
+        <button class="color-btn" data-color="#e74c3c" style="background:#e74c3c" title="Red"></button>
+        <button class="color-btn" data-color="#3498db" style="background:#3498db" title="Blue"></button>
+        <button class="color-btn" data-color="#2ecc71" style="background:#2ecc71" title="Green"></button>
+        <button class="color-btn" data-color="#9b59b6" style="background:#9b59b6" title="Violet"></button>
+        <button class="color-btn" data-color="#f1c40f" style="background:#f1c40f" title="Yellow"></button>
+        <button class="color-btn" data-color="#ecf0f1" style="background:#ecf0f1" title="White"></button>
+        <button class="color-btn" data-color="#e91e8f" style="background:#e91e8f" title="Pink"></button>
+        <input type="color" id="custom-color" value="#EF9F27" title="Custom color" style="width:26px;height:26px;border:none;cursor:pointer;border-radius:4px;background:transparent">
+      </div>
+
+      <div class="tool-group">
+        <button class="tool-btn active" id="btn-brush">Brush</button>
+        <button class="tool-btn" id="btn-eraser">Eraser</button>
+        <span id="brush-size-val">18</span>
+        <input type="range" id="brush-size" min="4" max="60" value="18" title="Brush size (or scroll wheel)">
+      </div>
+
+      <div class="tool-group">
+        <button class="tool-btn" id="btn-undo" title="Ctrl+Z">Undo</button>
+        <button class="tool-btn" id="btn-clear">Clear</button>
+      </div>
+
+      <div class="tool-group">
+        <button class="tool-btn" id="btn-play" style="border-color:var(--accent);color:var(--accent)">&#9654; Play</button>
+        <button class="tool-btn" id="btn-strudel" hidden>Copy Strudel</button>
+        <label style="font-size:0.75rem;opacity:0.7">BPM <input type="range" id="paint-bpm" min="60" max="140" value="100" style="width:70px"><span id="paint-bpm-val">auto</span></label>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Core pipeline (reused from image mode) -->
+  <script src="https://cdn.jsdelivr.net/npm/tone@15.0.4/build/Tone.js"></script>
+  <script src="scales.js"></script>
+  <script src="analyzer.js"></script>
+  <script src="profile.js"></script>
+  <script src="sonifier.js"></script>
+
+  <!-- Paint-specific modules -->
+  <script src="paint.js"></script>
+  <script src="paint-shapes.js"></script>
+  <script src="strudel-export.js"></script>
+  <script src="paint-bridge.js"></script>
+
+  <!-- Page controller -->
+  <script>
+  (function() {
+    'use strict';
+
+    const container = document.getElementById('canvas-container');
+    const hint = document.getElementById('paint-hint');
+    const info = document.getElementById('paint-info');
+    const playBtn = document.getElementById('btn-play');
+    const bpmInput = document.getElementById('paint-bpm');
+    const bpmVal = document.getElementById('paint-bpm-val');
+    const brushSizeInput = document.getElementById('brush-size');
+    const brushSizeVal = document.getElementById('brush-size-val');
+
+    // Create paint canvas
+    const paintCanvas = new PS.PaintCanvas(container, {
+      width: 800,
+      height: 480,
+      brushSize: 18,
+      brushColor: '#EF9F27',
+      backgroundColor: '#0a0a0a'
+    });
+
+    // Create bridge
+    const bridge = new PS.PaintBridge();
+    bridge.attach(paintCanvas);
+
+    let isPlaying = false;
+    let bpmOverride = null;
+    let firstStroke = true;
+
+    // Bridge callbacks
+    bridge.onProfileUpdate = (profile, analysis) => {
+      const g = analysis.global;
+      // Update info panel
+      info.classList.add('visible');
+
+      document.getElementById('pi-lum').style.width = `${g.lumMean * 80}px`;
+      document.getElementById('pv-lum').textContent = g.lumMean.toFixed(2);
+      document.getElementById('pi-sat').style.width = `${g.satMean * 80}px`;
+      document.getElementById('pv-sat').textContent = g.satMean.toFixed(2);
+      document.getElementById('pi-edg').style.width = `${Math.min(1, g.edgeRatio / 0.5) * 80}px`;
+      document.getElementById('pv-edg').textContent = g.edgeRatio.toFixed(2);
+      const hue = g.palette[0] ? Math.round(g.palette[0].h) : 0;
+      document.getElementById('pi-hue-dot').style.background = `hsl(${hue},70%,55%)`;
+      document.getElementById('pv-hue').textContent = hue + '\u00B0';
+
+      const noteNames = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+      const rootName = noteNames[profile.rootMidi % 12] + (Math.floor(profile.rootMidi / 12) - 1);
+      document.getElementById('pi-scale').textContent =
+        `${rootName} ${PS.scales.chooseScale(g)} \u00B7 ${bpmOverride || profile.bpm} bpm \u00B7 ${profile.synthKey}`;
+
+      // Auto-set BPM display
+      if (!bpmOverride) {
+        bpmInput.value = profile.bpm;
+        bpmVal.textContent = profile.bpm;
+      }
+    };
+
+    bridge.onLayerChange = (layers, coverage) => {
+      document.getElementById('ld-pad').classList.toggle('active', layers.pad);
+      document.getElementById('ld-melody').classList.toggle('active', layers.melody);
+      document.getElementById('ld-bass').classList.toggle('active', layers.bass);
+      document.getElementById('ld-drums').classList.toggle('active', layers.drums);
+    };
+
+    // Shape data UI update
+    bridge.onShapeUpdate = (shapes, snapshot) => {
+      document.getElementById('pv-blobs').textContent = shapes.blobCount;
+      const dirLabel = shapes.dominantDirection > 0.3 ? 'horiz' :
+                       shapes.dominantDirection < -0.3 ? 'vert' : 'mixed';
+      document.getElementById('pv-dir').textContent = dirLabel;
+      document.getElementById('pi-sym').style.width = `${shapes.symmetry * 80}px`;
+      document.getElementById('pv-sym').textContent = shapes.symmetry.toFixed(2);
+      document.getElementById('pi-spd').style.width = `${(snapshot.avgStrokeSpeed || 0) * 80}px`;
+      document.getElementById('pv-spd').textContent = (snapshot.avgStrokeSpeed || 0).toFixed(2);
+    };
+
+    // Hide hint after first stroke
+    paintCanvas.onStroke = (snapshot) => {
+      if (firstStroke && snapshot.coverage > 0.01) {
+        hint.classList.add('hidden');
+        firstStroke = false;
+      }
+      // Forward to bridge
+      bridge._onPaintChange(snapshot);
+    };
+
+    // Color buttons
+    document.querySelectorAll('.color-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        paintCanvas.setColor(btn.dataset.color);
+        document.getElementById('btn-brush').classList.add('active');
+        document.getElementById('btn-eraser').classList.remove('active');
+      });
+    });
+
+    // Custom color
+    document.getElementById('custom-color').addEventListener('input', (e) => {
+      document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+      paintCanvas.setColor(e.target.value);
+    });
+
+    // Tool buttons
+    document.getElementById('btn-brush').addEventListener('click', () => {
+      paintCanvas.setBrush();
+      document.getElementById('btn-brush').classList.add('active');
+      document.getElementById('btn-eraser').classList.remove('active');
+    });
+    document.getElementById('btn-eraser').addEventListener('click', () => {
+      paintCanvas.setEraser();
+      document.getElementById('btn-eraser').classList.add('active');
+      document.getElementById('btn-brush').classList.remove('active');
+    });
+
+    // Brush size
+    brushSizeInput.addEventListener('input', () => {
+      paintCanvas.setBrushSize(Number(brushSizeInput.value));
+      brushSizeVal.textContent = brushSizeInput.value;
+    });
+    paintCanvas.onBrushChange = (size) => {
+      brushSizeInput.value = size;
+      brushSizeVal.textContent = size;
+    };
+
+    // Undo / Clear
+    document.getElementById('btn-undo').addEventListener('click', () => paintCanvas.undo());
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      paintCanvas.clear();
+      paintCanvas.clearOverlay();
+      firstStroke = true;
+      hint.classList.remove('hidden');
+      info.classList.remove('visible');
+    });
+
+    // BPM
+    bpmInput.addEventListener('input', () => {
+      bpmOverride = Number(bpmInput.value);
+      bpmVal.textContent = bpmOverride;
+      if (isPlaying && window.Tone) {
+        Tone.Transport.bpm.value = bpmOverride;
+      }
+    });
+
+    // Play / Stop
+    const strudelBtn = document.getElementById('btn-strudel');
+    playBtn.addEventListener('click', async () => {
+      if (isPlaying) {
+        bridge.stop();
+        isPlaying = false;
+        playBtn.textContent = '\u25B6 Play';
+        playBtn.style.borderColor = 'var(--accent)';
+      } else {
+        if (bpmOverride) bridge.currentProfile.bpm = bpmOverride;
+        await bridge.start();
+        isPlaying = true;
+        playBtn.textContent = '\u25A0 Stop';
+        playBtn.style.borderColor = '#ff4444';
+        strudelBtn.hidden = false;
+      }
+    });
+
+    // Strudel export
+    strudelBtn.addEventListener('click', () => {
+      if (!bridge.currentPlan || !PS.strudelExport) return;
+      const code = PS.strudelExport.generateStrudelCode(bridge.currentPlan);
+      PS.strudelExport.copyToClipboard(code).then(() => {
+        const orig = strudelBtn.textContent;
+        strudelBtn.textContent = 'Copied!';
+        setTimeout(() => { strudelBtn.textContent = orig; }, 1500);
+      });
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && !e.target.matches('input')) {
+        e.preventDefault();
+        playBtn.click();
+      } else if (e.code === 'KeyZ' && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        paintCanvas.undo();
+      } else if (e.code === 'KeyE') {
+        document.getElementById('btn-eraser').click();
+      } else if (e.code === 'KeyB') {
+        document.getElementById('btn-brush').click();
+      }
+    });
+  })();
+  </script>
+</body>
+</html>

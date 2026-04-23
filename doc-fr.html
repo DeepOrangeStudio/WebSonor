@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PixelScore — Documentation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent: #EF9F27;
+      --bg: #0c0c0c;
+      --surface: #161616;
+      --surface2: #1e1e1e;
+      --fg: #e8e8e8;
+      --fg2: #999;
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Inter', system-ui, sans-serif;
+      --red: #ff4444;
+      --blue: #6b8aff;
+      --green: #4ecdc4;
+      --pink: #ff6b9d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    /* Layout */
+    .wrapper { max-width: 860px; margin: 0 auto; padding: 3rem 2rem 6rem; }
+
+    /* Header */
+    header {
+      text-align: center;
+      padding: 4rem 0 3rem;
+      border-bottom: 1px solid #222;
+      margin-bottom: 3rem;
+    }
+    header h1 {
+      font-family: var(--mono);
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      color: var(--accent);
+      letter-spacing: -0.03em;
+      margin-bottom: 0.5rem;
+    }
+    header p { color: var(--fg2); font-size: 1.05rem; }
+    header .links {
+      margin-top: 1.2rem;
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+    }
+    header .links a {
+      color: var(--accent);
+      text-decoration: none;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      padding: 0.4rem 1rem;
+      border: 1px solid var(--accent);
+      border-radius: 4px;
+      transition: all 150ms;
+    }
+    header .links a:hover { background: var(--accent); color: var(--bg); }
+    .lang-toggle { display: flex; align-items: center; font-family: var(--mono); font-size: 0.85rem; }
+    .lang-toggle a { border: none !important; padding: 0.4rem 0.5rem !important; opacity: 0.5; }
+    .lang-toggle a:hover { background: none !important; color: var(--accent) !important; opacity: 1; }
+    .lang-toggle .active { opacity: 0.9 !important; color: var(--accent) !important; }
+
+    /* TOC */
+    nav.toc {
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 1.5rem 2rem;
+      margin-bottom: 3rem;
+    }
+    nav.toc h3 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--fg2); margin-bottom: 0.8rem; }
+    nav.toc ol { padding-left: 1.2rem; }
+    nav.toc li { margin-bottom: 0.3rem; }
+    nav.toc a { color: var(--accent); text-decoration: none; font-size: 0.9rem; }
+    nav.toc a:hover { text-decoration: underline; }
+
+    /* Sections */
+    section { margin-bottom: 3.5rem; }
+    h2 {
+      font-family: var(--mono);
+      font-size: 1.5rem;
+      color: var(--accent);
+      border-bottom: 1px solid #222;
+      padding-bottom: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+    h3 { font-size: 1.1rem; margin: 1.8rem 0 0.8rem; color: var(--fg); }
+    h4 { font-size: 0.95rem; color: var(--accent); margin: 1.2rem 0 0.5rem; font-family: var(--mono); }
+    p { margin-bottom: 1rem; color: var(--fg); }
+    strong { color: #fff; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.5rem; font-size: 0.88rem; }
+    th { text-align: left; padding: 0.5rem 0.8rem; background: var(--surface); color: var(--accent); font-family: var(--mono); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    td { padding: 0.5rem 0.8rem; border-bottom: 1px solid #1a1a1a; }
+    tr:hover td { background: var(--surface); }
+
+    /* Code blocks */
+    pre {
+      background: var(--surface);
+      border-radius: 6px;
+      padding: 1rem 1.2rem;
+      overflow-x: auto;
+      margin: 1rem 0 1.5rem;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: var(--fg2);
+      border-left: 3px solid var(--accent);
+    }
+    code {
+      font-family: var(--mono);
+      font-size: 0.85em;
+      background: var(--surface2);
+      padding: 0.15em 0.4em;
+      border-radius: 3px;
+      color: var(--accent);
+    }
+    pre code { background: none; padding: 0; color: inherit; }
+
+    /* Diagrams / flow */
+    .flow {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin: 1rem 0 1.5rem;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+    }
+    .flow-step {
+      background: var(--surface);
+      padding: 0.4rem 0.8rem;
+      border-radius: 4px;
+      border: 1px solid #333;
+      white-space: nowrap;
+    }
+    .flow-arrow { color: var(--accent); font-size: 1.1rem; }
+
+    /* Color swatches */
+    .swatch {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      vertical-align: middle;
+      margin-right: 4px;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+
+    /* Lists */
+    ul, ol { padding-left: 1.4rem; margin-bottom: 1rem; }
+    li { margin-bottom: 0.4rem; }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .wrapper { padding: 2rem 1rem 4rem; }
+      table { font-size: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+
+    <header>
+      <h1>PixelScore</h1>
+      <p>Glissez une image, regardez-la composer de la musique.</p>
+      <div class="links">
+        <a href="index-fr.html">Lancer l'app</a>
+        <span class="lang-toggle">
+          <a href="doc-en.html">EN</a>
+          <span style="opacity:0.3;margin:0 0.3rem">|</span>
+          <a href="doc-fr.html" class="active">FR</a>
+        </span>
+      </div>
+    </header>
+
+    <nav class="toc">
+      <h3>Sommaire</h3>
+      <ol>
+        <li><a href="#concept">Concept</a></li>
+        <li><a href="#pipeline">Pipeline : de l'image au son</a></li>
+        <li><a href="#analyse">Analyse d'image</a></li>
+        <li><a href="#profil">Profil musical</a></li>
+        <li><a href="#gammes">Gammes et choix tonal</a></li>
+        <li><a href="#layers">Les 5 layers audio</a></li>
+        <li><a href="#mapping">Mapping teinte &rarr; timbre</a></li>
+        <li><a href="#dramaturgie">Dramaturgie et scenarios</a></li>
+        <li><a href="#loop">Loop et variations par passe</a></li>
+        <li><a href="#effets">Effets audio</a></li>
+        <li><a href="#visuels">Effets visuels (HUD)</a></li>
+        <li><a href="#stack">Stack technique</a></li>
+        <li><a href="#architecture">Architecture du code</a></li>
+      </ol>
+    </nav>
+
+    <!-- ============================================================ -->
+    <section id="concept">
+      <h2>1. Concept</h2>
+      <p>
+        PixelScore transforme n'importe quelle image en musique. L'image est
+        analysee zone par zone : couleurs, luminosite, contraste, edges sont
+        traduits en notes, rythmes, timbres et accords. Le resultat est joue en
+        temps reel pendant qu'un pseudo-code de live-coding s'ecrit a l'ecran,
+        caractere par caractere, comme si quelqu'un composait en direct.
+      </p>
+      <p>
+        Ce n'est pas une sonification brute (pixel &rarr; frequence). C'est un
+        <strong>systeme de composition algorithmique</strong> qui utilise l'image comme
+        partition visuelle, avec des regles musicales pensees pour produire un
+        resultat ecoutable et varie.
+      </p>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="pipeline">
+      <h2>2. Pipeline : de l'image au son</h2>
+      <div class="flow">
+        <span class="flow-step">Image (drop/upload)</span>
+        <span class="flow-arrow">&rarr;</span>
+        <span class="flow-step">Canvas 256&times;128</span>
+        <span class="flow-arrow">&rarr;</span>
+        <span class="flow-step">Grille 32&times;16</span>
+        <span class="flow-arrow">&rarr;</span>
+        <span class="flow-step">Analyse (lum/hue/sat/edges)</span>
+        <span class="flow-arrow">&rarr;</span>
+        <span class="flow-step">Profil musical</span>
+        <span class="flow-arrow">&rarr;</span>
+        <span class="flow-step">Plan (notes/accords/drums)</span>
+        <span class="flow-arrow">&rarr;</span>
+        <span class="flow-step">Tone.js &rarr; Audio</span>
+      </div>
+      <p>
+        Tout le pipeline tourne dans le navigateur, sans serveur. L'analyse est
+        synchrone (&lt;100ms). Le plan musical est pre-calcule avant la lecture,
+        puis schedule sur <code>Tone.Transport</code> pour une precision
+        au sample pres.
+      </p>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="analyse">
+      <h2>3. Analyse d'image</h2>
+      <p>
+        L'image est redimensionnee dans un canvas offscreen a <strong>256&times;128 pixels</strong>
+        (resolution interne). Ce canvas est decoupe en une grille de
+        <strong>32 colonnes &times; 16 rangees = 512 cellules</strong>.
+        Chaque colonne correspond a un pas musical (une croche / 8th note).
+      </p>
+
+      <h3>Donnees par cellule</h3>
+      <table>
+        <tr><th>Donnee</th><th>Methode</th><th>Usage musical</th></tr>
+        <tr><td>Luminosite</td><td><code>(R+G+B)/3/255</code></td><td>Hauteur de la note (clair = aigu)</td></tr>
+        <tr><td>Teinte (hue)</td><td>Conversion RGB&rarr;HSL, moyenne circulaire ponderee par saturation</td><td>Timbre du synthe (type d'oscillateur, modulation FM)</td></tr>
+        <tr><td>Saturation</td><td>Composante S du HSL</td><td>Velocite, richesse des accords</td></tr>
+        <tr><td>Contraste</td><td>Ecart-type de luminosite dans la cellule &times; 3.5</td><td>Rythme (silences vs notes), type de saut melodique</td></tr>
+        <tr><td>Edges (H/V)</td><td>Gradient moyen horizontal et vertical</td><td>Pattern de percussions</td></tr>
+      </table>
+
+      <h3>Donnees globales</h3>
+      <table>
+        <tr><th>Donnee</th><th>Usage</th></tr>
+        <tr><td><code>lumMean</code></td><td>Choix de gamme (clair &rarr; majeur, sombre &rarr; mineur)</td></tr>
+        <tr><td><code>satMean</code></td><td>Reverb decay, filtre du pad, enrichissement des accords</td></tr>
+        <tr><td><code>contrastMean</code></td><td>Delay feedback, sauts melodiques</td></tr>
+        <tr><td><code>edgeRatio</code></td><td>Densite des drums, BPM auto</td></tr>
+        <tr><td><code>palette</code> (3 couleurs)</td><td>Choix chaud/froid pour les accords, timbre du pad</td></tr>
+      </table>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="profil">
+      <h2>4. Profil musical</h2>
+      <p>
+        A partir de l'analyse globale, un <strong>profil</strong> est calcule.
+        Il determine 7 parametres qui gouvernent l'ensemble de la composition :
+      </p>
+
+      <h4>Racine (tonalite)</h4>
+      <p>La teinte dominante de l'image determine la note de base :</p>
+      <table>
+        <tr><th>Hue</th><th>Couleur</th><th>Note</th></tr>
+        <tr><td>0-30 / 330-360</td><td><span class="swatch" style="background:#e74c3c"></span>Rouge</td><td>A2 (La)</td></tr>
+        <tr><td>30-60</td><td><span class="swatch" style="background:#e67e22"></span>Orange</td><td>D3 (Re)</td></tr>
+        <tr><td>60-120</td><td><span class="swatch" style="background:#85c13e"></span>Jaune-Vert</td><td>G3 (Sol)</td></tr>
+        <tr><td>120-210</td><td><span class="swatch" style="background:#1abc9c"></span>Vert-Cyan</td><td>F3 (Fa)</td></tr>
+        <tr><td>210-270</td><td><span class="swatch" style="background:#3498db"></span>Bleu</td><td>E3 (Mi)</td></tr>
+        <tr><td>270-330</td><td><span class="swatch" style="background:#9b59b6"></span>Violet</td><td>B2 (Si)</td></tr>
+      </table>
+
+      <h4>BPM automatique</h4>
+      <pre><code>bpm = 62 + edgeRatio &times; 85 + (1 - lumMean) &times; 18    // clampe [60, 140]</code></pre>
+      <p>Plus d'edges = plus rapide. Plus sombre = un peu plus rapide.</p>
+
+      <h4>Palette de synthes</h4>
+      <table>
+        <tr><th>Profil</th><th>Condition</th><th>Melodie</th><th>Pad</th></tr>
+        <tr><td><code>soft</code></td><td>Desature (pastel)</td><td>FM sine douce</td><td>Sine longue, release 3s</td></tr>
+        <tr><td><code>warm</code></td><td>Chaud + sature</td><td>FM sawtooth</td><td>Sawtooth detune</td></tr>
+        <tr><td><code>dark</code></td><td>Sombre + froid</td><td>FM triangle, modIdx 12</td><td>AM synth + square mod</td></tr>
+        <tr><td><code>chip</code></td><td>Dense + lumineux</td><td>FM square, attack 1ms</td><td>Square, release court</td></tr>
+        <tr><td><code>cinematic</code></td><td>Defaut / moyen</td><td>FM triangle, harm 3</td><td>Triangle, attack 2s</td></tr>
+      </table>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="gammes">
+      <h2>5. Gammes et choix tonal</h2>
+      <p>9 gammes disponibles, choisies automatiquement selon l'analyse :</p>
+      <table>
+        <tr><th>Gamme</th><th>Notes (depuis C)</th><th>Quand</th><th>Feeling</th></tr>
+        <tr><td>Pentatonique majeure</td><td>C D E G A</td><td>Lumineux (lum &gt; 0.60)</td><td>Joyeux, ouvert</td></tr>
+        <tr><td>Pentatonique mineure</td><td>C Eb F G Bb</td><td>Sombre (lum &lt; 0.38)</td><td>Melancolique</td></tr>
+        <tr><td>Dorien</td><td>C D Eb F G A Bb</td><td>Sature + sombre-moyen</td><td>Funk, soul</td></tr>
+        <tr><td>Mixolydien</td><td>C D E F G A Bb</td><td>Defaut (moyen)</td><td>Rock, warm</td></tr>
+        <tr><td>Gamme par tons</td><td>C D E F# G# A#</td><td>Tres desature</td><td>Reveur, flottant</td></tr>
+        <tr><td>Phrygien</td><td>C Db Eb F G Ab Bb</td><td>Tres sombre + sature</td><td>Flamenco, exotique</td></tr>
+        <tr><td>Lydien</td><td>C D E F# G A B</td><td>Tres lumineux + pastel</td><td>Feerique, Spielberg</td></tr>
+        <tr><td>Mineur harmonique</td><td>C D Eb F G Ab B</td><td>Sombre + beaucoup d'edges</td><td>Dramatique, cinema</td></tr>
+        <tr><td>Blues</td><td>C Eb F F# G Bb</td><td>Chaud + contraste moyen</td><td>Groovy, bluesy</td></tr>
+      </table>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="layers">
+      <h2>6. Les 5 layers audio</h2>
+
+      <h3>Layer 1 : Melodie</h3>
+      <p>
+        Scan colonne par colonne, de gauche a droite. Chaque colonne = une croche.
+        La <strong>luminosite</strong> de la colonne determine la direction (clair = monte),
+        et le <strong>contraste</strong> determine l'amplitude du saut :
+      </p>
+      <table>
+        <tr><th>Delta luminosite</th><th>Saut</th></tr>
+        <tr><td>&lt; 0.08</td><td>Note tenue ou silence</td></tr>
+        <tr><td>0.08 - 0.22</td><td>Pas conjoint (&plusmn;1 degre)</td></tr>
+        <tr><td>0.22 - 0.45</td><td>Saut de tierce (&plusmn;2 degres)</td></tr>
+        <tr><td>&gt; 0.45</td><td>Saut de quarte/quinte (&plusmn;3-4 degres)</td></tr>
+      </table>
+      <p>Regles supplementaires :</p>
+      <ul>
+        <li><strong>Anti-repetition</strong> : meme note 3x &rarr; force une note differente</li>
+        <li><strong>Anti-escalier</strong> : 4 montees consecutives &rarr; redescente obligatoire</li>
+        <li><strong>Rythme variable</strong> : contraste fort &rarr; subdivision 16th, contraste faible &rarr; tenue (4n)</li>
+        <li><strong>Ghost notes</strong> : zones tres plates &rarr; velocite 0.15 (a peine audibles)</li>
+        <li><strong>Pan stereo</strong> : chaque note est pannee selon sa position (-0.7 gauche &rarr; +0.7 droite)</li>
+        <li><strong>Vibrato</strong> : les notes tenues ont un vibrato &plusmn;15 cents a 5Hz</li>
+        <li><strong>Crescendo</strong> : la velocite augmente progressivement sur les 4 mesures</li>
+      </ul>
+
+      <h3>Layer 2 : Basse</h3>
+      <p>Deux modes selon le profil :</p>
+      <ul>
+        <li><strong>Pattern fixe</strong> (soft/dark/chip) : tonique, quinte, tierce selon le contraste du quart inferieur de l'image</li>
+        <li><strong>Walking bass</strong> (warm/cinematic) : monte et descend par degres conjoints dans la gamme, change de direction a chaque temps fort</li>
+      </ul>
+
+      <h3>Layer 3 : Pad / Accords</h3>
+      <p>
+        Progression de 4 accords sur 4 mesures (5 progressions possibles :
+        classic, ascend, descend, pendulum, drift). Les accords sont
+        <strong>enrichis</strong> selon la saturation :
+      </p>
+      <ul>
+        <li>Saturation &lt; 0.3 &rarr; triade simple (3 notes)</li>
+        <li>Saturation 0.3 - 0.5 &rarr; + 7eme (4 notes)</li>
+        <li>Saturation &gt; 0.5 &rarr; + 9eme ou sus4 (5 notes)</li>
+      </ul>
+      <p>
+        Le pad peut jouer en <strong>accords tenus</strong> (duree 2 mesures, crossfade
+        naturel au loop) ou en <strong>arpege</strong> (chip = 16th notes, cinematic = 8th notes).
+      </p>
+
+      <h3>Layer 4 : Percussions</h3>
+      <p>6 instruments generes depuis les edges de l'image :</p>
+      <table>
+        <tr><th>Instrument</th><th>Source</th><th>Condition</th></tr>
+        <tr><td>Kick</td><td>MembraneSynth C1</td><td>edgeRatio-based pattern</td></tr>
+        <tr><td>Hihat</td><td>NoiseSynth BP 8kHz</td><td>edgeRatio &gt; 0.15</td></tr>
+        <tr><td>Snare</td><td>NoiseSynth BP 2kHz</td><td>edgeRatio &gt; 0.35</td></tr>
+        <tr><td>Open hihat</td><td>NoiseSynth HP 6kHz</td><td>edgeRatio &gt; 0.25</td></tr>
+        <tr><td>Rimshot</td><td>MetalSynth</td><td>contrastMean &gt; 0.35</td></tr>
+        <tr><td>Shaker</td><td>NoiseSynth HP 10kHz</td><td>edgeRatio &gt; 0.30 + density &gt; 0.5</td></tr>
+      </table>
+
+      <h3>Layer 5 : Texture ambiante</h3>
+      <p>
+        Un bruit colore permanent, quasi-inaudible (gain -24 dB), qui remplit le fond :
+      </p>
+      <ul>
+        <li>Image chaude &rarr; bruit brun filtre LP 400Hz (vent chaud)</li>
+        <li>Image froide/sombre &rarr; bruit rose filtre LP 2kHz</li>
+        <li>Defaut &rarr; bruit rose filtre LP 800Hz</li>
+      </ul>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="mapping">
+      <h2>7. Mapping teinte &rarr; timbre</h2>
+      <p>
+        La teinte dominante de chaque colonne module le timbre du synthe de melodie
+        (FMSynth) en temps reel. Chaque note peut sonner differemment :
+      </p>
+      <table>
+        <tr><th>Hue</th><th>Couleur</th><th>Oscillateur</th><th>Harmonicity</th><th>Mod Index</th></tr>
+        <tr><td>0-30 / 330-360</td><td><span class="swatch" style="background:#e74c3c"></span>Rouge</td><td>sawtooth</td><td>1</td><td>8</td></tr>
+        <tr><td>30-60</td><td><span class="swatch" style="background:#e67e22"></span>Orange</td><td>triangle</td><td>2</td><td>4</td></tr>
+        <tr><td>60-90</td><td><span class="swatch" style="background:#f1c40f"></span>Jaune</td><td>square</td><td>3</td><td>3</td></tr>
+        <tr><td>90-150</td><td><span class="swatch" style="background:#2ecc71"></span>Vert</td><td>triangle</td><td>1</td><td>2</td></tr>
+        <tr><td>150-210</td><td><span class="swatch" style="background:#1abc9c"></span>Cyan</td><td>sine</td><td>2</td><td>1.5</td></tr>
+        <tr><td>210-260</td><td><span class="swatch" style="background:#3498db"></span>Bleu</td><td>sine</td><td>0.5</td><td>6</td></tr>
+        <tr><td>260-300</td><td><span class="swatch" style="background:#9b59b6"></span>Violet</td><td>sawtooth</td><td>0.5</td><td>10</td></tr>
+        <tr><td>300-330</td><td><span class="swatch" style="background:#e91e8f"></span>Magenta</td><td>square</td><td>4</td><td>5</td></tr>
+      </table>
+      <p>
+        <strong>Modificateurs</strong> : saturation &lt; 0.3 &rarr; force sine + modIdx &divide; 2 (son plus doux).
+        Luminosite &gt; 0.85 &rarr; +1 octave. Luminosite &lt; 0.15 &rarr; -1 octave.
+      </p>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="dramaturgie">
+      <h2>8. Dramaturgie et scenarios</h2>
+      <p>
+        L'entree des layers n'est pas fixe. Un <strong>scenario</strong> est choisi
+        selon le profil de l'image. Il determine quelle mesure chaque layer entre :
+      </p>
+      <table>
+        <tr><th>Scenario</th><th>Condition</th><th>Mesure 1</th><th>Mesure 2</th><th>Mesure 3</th><th>Mesure 4</th></tr>
+        <tr><td><code>classic</code></td><td>Defaut</td><td>Pad</td><td>+ Basse</td><td>+ Kick</td><td>+ Melodie + Drums full</td></tr>
+        <tr><td><code>stab</code></td><td>Chaud + lumineux</td><td>Melodie</td><td>+ Pad</td><td>+ Basse + Kick</td><td>+ Drums full</td></tr>
+        <tr><td><code>tension</code></td><td>Sombre</td><td>Kick seul</td><td>+ Basse</td><td>+ Pad</td><td>+ Melodie + Drums full</td></tr>
+        <tr><td><code>ambient</code></td><td>Tres desature</td><td>Pad</td><td>Pad</td><td>+ Melodie</td><td>Pad + Melodie (pas de drums)</td></tr>
+        <tr><td><code>drop</code></td><td>Sombre + dense</td><td>Kick</td><td>+ Pad + Basse + Drums full</td><td>+ Melodie</td><td>Tout</td></tr>
+      </table>
+      <p>
+        <strong>Important</strong> : cette entree progressive ne s'applique qu'au
+        <strong>premier passage</strong>. A partir du 2e tour de loop, tous les layers
+        jouent des la mesure 1 pour eviter un vide au restart.
+      </p>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="loop">
+      <h2>9. Loop et variations par passe</h2>
+      <p>
+        Le morceau boucle indefiniment avec des <strong>variations musicales</strong>
+        a chaque passage (cycle de 5) :
+      </p>
+      <table>
+        <tr><th>Passe</th><th>Nom</th><th>Variation</th></tr>
+        <tr><td>1</td><td>baseline</td><td>Lecture originale (entree progressive)</td></tr>
+        <tr><td>2</td><td>octave bump</td><td>Melodie de la mesure 3 &rarr; +1 octave</td></tr>
+        <tr><td>3</td><td>bass syncopation</td><td>Notes de basse supplementaires sur les contretemps</td></tr>
+        <tr><td>4</td><td>pad inversion</td><td>Accords en renversement haut + chorus melodie + phaser pad</td></tr>
+        <tr><td>5</td><td>drop</td><td>Mesure 1 = pad + melodie seuls, reverb coupee, puis tout revient</td></tr>
+      </table>
+
+      <h3>Seamless loop</h3>
+      <p>Trois mecanismes evitent le "flottement" a la frontiere du loop :</p>
+      <ul>
+        <li><strong>Full arrangement apres pass 1</strong> : tous les layers jouent des la mesure 0</li>
+        <li><strong>Pad en crossfade</strong> : chaque accord dure 2 mesures, le precedent fade pendant que le suivant attaque</li>
+        <li><strong>Transition musicale</strong> : drum fill (4 hihats rapides), bass turnaround (quinte), melody pickup (grace note) a la fin de chaque cycle</li>
+      </ul>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="effets">
+      <h2>10. Effets audio</h2>
+
+      <h3>Bus d'effets permanents</h3>
+      <table>
+        <tr><th>Effet</th><th>Config</th><th>Module par</th></tr>
+        <tr><td>Reverb</td><td>Decay 2-5s, wet 0.3</td><td>Saturation globale (pastel = plus de reverb)</td></tr>
+        <tr><td>Delay</td><td>8th note sync, feedback 0.15-0.35</td><td>Contraste global (plus contraste = plus de feedback)</td></tr>
+        <tr><td>Compresseur master</td><td>Ratio 2:1, threshold -12dB</td><td>Fixe</td></tr>
+        <tr><td>Limiteur master</td><td>-1 dB</td><td>Fixe (securite anti-clip)</td></tr>
+        <tr><td>Pad ducking</td><td>-6dB pendant 80ms</td><td>Declenche par chaque kick</td></tr>
+      </table>
+
+      <h3>Effets par passe</h3>
+      <table>
+        <tr><th>Passe</th><th>Effet</th></tr>
+        <tr><td>Pass 3 (bass syncopation)</td><td>Chorus sur la melodie (freq 2.5Hz, depth 0.4)</td></tr>
+        <tr><td>Pass 4 (pad inversion)</td><td>Phaser sur le pad (freq 0.3Hz, 3 octaves)</td></tr>
+        <tr><td>Pass 5 (drop)</td><td>Reverb coupee (wet 0.08) puis retablie</td></tr>
+      </table>
+
+      <h3>Separation frequentielle</h3>
+      <table>
+        <tr><th>Layer</th><th>Registre</th><th>Filtre</th></tr>
+        <tr><td>Basse</td><td>40-220 Hz</td><td>LP 220Hz</td></tr>
+        <tr><td>Pad</td><td>400-2200 Hz</td><td>LP module par saturation</td></tr>
+        <tr><td>Melodie</td><td>&gt; 250 Hz</td><td>HP 250Hz</td></tr>
+        <tr><td>Hihat / Shaker</td><td>&gt; 8-10 kHz</td><td>BP / HP</td></tr>
+      </table>
+
+      <h3>Humanisation</h3>
+      <ul>
+        <li><strong>Swing</strong> : 0-35% selon la saturation (Tone.Transport.swing)</li>
+        <li><strong>Jitter</strong> : &plusmn;7-14ms sur melodie et basse (drums restent tight)</li>
+        <li><strong>Vibrato</strong> : &plusmn;15 cents a 5Hz sur les notes tenues</li>
+      </ul>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="visuels">
+      <h2>11. Effets visuels (HUD)</h2>
+
+      <h3>Animation d'analyse (~3s)</h3>
+      <p>Quand une image est chargee, un overlay HUD style "computer vision" :</p>
+      <ol>
+        <li><strong>Corner brackets</strong> orange aux 4 coins (encadrement cible)</li>
+        <li><strong>Scan beam</strong> horizontal lumineux qui descend (900ms)</li>
+        <li><strong>Bounding boxes</strong> autour des zones detectees (5-8 zones), avec labels : <code>BRIGHT &middot; LUM 0.82 &rarr; +OCTAVE</code>, <code>EDGES &middot; 45% &rarr; DRUMS</code></li>
+        <li><strong>Data readout</strong> (LUM / SAT / EDG / HUE) avec barres animees</li>
+        <li><strong>Ligne de resultat</strong> : gamme, BPM, profil de synthes</li>
+      </ol>
+
+      <h3>Pendant la lecture</h3>
+      <ul>
+        <li><strong>Scanline verticale</strong> : traverse l'image de gauche a droite en sync avec la musique</li>
+        <li><strong>Image 3D</strong> : rotation lente sinusoidale (&plusmn;3&deg;), pulse sur les kicks</li>
+        <li><strong>Live readout</strong> : label flottant a cote de la scanline (note, hue, velocite)</li>
+        <li><strong>Kick flash</strong> : les cellules "edge" de la colonne courante flashent en orange</li>
+        <li><strong>Code typing</strong> : pseudo-code Strudel/Tidal qui s'ecrit en temps reel</li>
+      </ul>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="stack">
+      <h2>12. Stack technique</h2>
+      <table>
+        <tr><th>Composant</th><th>Technologie</th></tr>
+        <tr><td>Framework</td><td>Vanilla HTML/CSS/JS (zero build, standalone)</td></tr>
+        <tr><td>Audio</td><td><a href="https://tonejs.github.io/" style="color:var(--accent)">Tone.js</a> v15 via CDN</td></tr>
+        <tr><td>Analyse image</td><td>Canvas 2D API (<code>getImageData</code>)</td></tr>
+        <tr><td>Rendu 3D</td><td>CSS 3D transforms (<code>perspective</code>, <code>rotateX/Y</code>)</td></tr>
+        <tr><td>HUD overlay</td><td>Canvas 2D + DOM elements</td></tr>
+        <tr><td>Police</td><td>JetBrains Mono (Google Fonts)</td></tr>
+      </table>
+      <p>
+        Aucun build system, aucune dependance NPM. L'application peut etre
+        ouverte directement depuis un fichier <code>index.html</code> ou servie
+        avec n'importe quel serveur statique.
+      </p>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="architecture">
+      <h2>13. Architecture du code</h2>
+      <pre><code>pixelscore/
+  index.html          Point d'entree unique
+  doc.html            Cette documentation
+  style.css           Styles + animations + HUD
+  app.js              Orchestrateur UX, state machine
+  analyzer.js         Pipeline d'analyse image (Canvas 2D)
+  profile.js          Image &rarr; profil musical (root, BPM, scenario)
+  scales.js           Gammes, mapping hue&rarr;timbre, accords
+  sonifier.js         Plan &rarr; Tone.js (5 layers, effets, variations)
+  codewriter.js       Pseudo-code + animation typing
+  visuals.js          3D image, scanline, HUD analyse, overlays live</code></pre>
+
+      <h3>Namespace</h3>
+      <p>
+        Tous les modules s'enregistrent sur <code>window.PS</code> :
+      </p>
+      <pre><code>PS.analyzer   .analyzeImage(imgElement) &rarr; { grid, global, cols, rows }
+PS.profile    .profileFromAnalysis(analysis) &rarr; { rootMidi, bpm, scenario, ... }
+PS.scales     .chooseScale(global) &rarr; scaleKey
+              .degreeToMidi(scaleKey, degree, rootMidi) &rarr; midiNote
+              .hueToTimbre(hue, sat, lum) &rarr; { osc, harm, modIdx, ... }
+PS.sonifier   .buildPlan(analysis, profile, options) &rarr; plan
+              .play(plan, options) &rarr; Promise
+              .stop()
+PS.codewriter .generatePseudoCode(plan) &rarr; [{ time, text }]
+              new CodeWriter(element)
+PS.visuals    .runAnalysisAnimation(analysis) &rarr; Promise
+              .updatePlaybackOverlay(progress)
+              .triggerKickFlash(progress)</code></pre>
+
+      <h3>Flux de donnees</h3>
+      <div class="flow">
+        <span class="flow-step">Image</span>
+        <span class="flow-arrow">&rarr;</span>
+        <span class="flow-step">analyzer</span>
+        <span class="flow-arrow">&rarr;</span>
+        <span class="flow-step">analysis</span>
+        <span class="flow-arrow">&rarr;</span>
+        <span class="flow-step">profile</span>
+        <span class="flow-arrow">&rarr;</span>
+        <span class="flow-step">sonifier.buildPlan</span>
+        <span class="flow-arrow">&rarr;</span>
+        <span class="flow-step">plan</span>
+        <span class="flow-arrow">&rarr;</span>
+        <span class="flow-step">sonifier.play</span>
+      </div>
+      <p>
+        Le plan est un objet plat contenant tous les evenements musicaux
+        pre-calcules (melodyNotes, bassNotes, padEvents, drumEvents, transitions).
+        Il est schedule une seule fois sur <code>Tone.Transport</code>. Les variations
+        par passe sont appliquees au moment du trigger via un compteur <code>passCounter</code>.
+      </p>
+    </section>
+
+  </div>
+</body>
+</html>

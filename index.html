@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PixelScore — drop an image, watch it write music</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="stage">
+    <div id="image-container">
+      <img id="bg-image" alt="" />
+      <canvas id="grid-overlay"></canvas>
+      <div id="scanline"></div>
+    </div>
+
+    <!-- HUD overlay layer -->
+    <div id="hud-layer" hidden>
+      <div id="hud-corners">
+        <span class="corner tl"></span>
+        <span class="corner tr"></span>
+        <span class="corner bl"></span>
+        <span class="corner br"></span>
+      </div>
+      <div id="hud-scanbeam"></div>
+      <div id="hud-boxes"></div>
+      <div id="hud-readout">
+        <div id="readout-lines"></div>
+      </div>
+      <div id="hud-result"></div>
+    </div>
+
+    <!-- Live readout during playback -->
+    <div id="live-readout" hidden></div>
+
+    <pre id="code-overlay"><code id="code-text"></code><span id="cursor">&#9608;</span></pre>
+
+    <div id="top-bar">
+      <a href="paint.html" class="top-link">Paint mode</a>
+      <a href="doc.html" class="top-link">Documentation</a>
+      <span class="lang-switch">
+        <a href="index.html" class="lang-active">EN</a>
+        <span class="lang-sep">|</span>
+        <a href="index-fr.html">FR</a>
+      </span>
+    </div>
+
+    <div id="drop-zone">
+      <h1>PixelScore</h1>
+      <p class="tagline">drop an image to compose</p>
+      <input type="file" id="file-input" accept="image/*" hidden>
+      <button id="choose-btn">Choose file</button>
+      <p class="hint">or drop an image anywhere on the page</p>
+    </div>
+
+    <div id="info-bar" hidden>
+      <span id="info-text"></span>
+    </div>
+
+    <div id="controls" hidden>
+      <button id="play-btn">&#9654; Play</button>
+      <label>BPM <input id="bpm" type="range" min="60" max="140" value="100"><span id="bpm-val">100</span></label>
+      <label>Density <input id="density" type="range" min="0" max="100" value="60"></label>
+      <button id="strudel-btn" hidden>Copy Strudel</button>
+      <button id="new-btn">New image</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/tone@15.0.4/build/Tone.js"></script>
+  <script src="scales.js"></script>
+  <script src="analyzer.js"></script>
+  <script src="profile.js"></script>
+  <script src="sonifier.js"></script>
+  <script src="codewriter.js"></script>
+  <script src="strudel-export.js"></script>
+  <script src="visuals.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

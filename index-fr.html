@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PixelScore — glissez une image, regardez-la composer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="stage">
+    <div id="image-container">
+      <img id="bg-image" alt="" />
+      <canvas id="grid-overlay"></canvas>
+      <div id="scanline"></div>
+    </div>
+
+    <div id="hud-layer" hidden>
+      <div id="hud-corners">
+        <span class="corner tl"></span>
+        <span class="corner tr"></span>
+        <span class="corner bl"></span>
+        <span class="corner br"></span>
+      </div>
+      <div id="hud-scanbeam"></div>
+      <div id="hud-boxes"></div>
+      <div id="hud-readout">
+        <div id="readout-lines"></div>
+      </div>
+      <div id="hud-result"></div>
+    </div>
+
+    <div id="live-readout" hidden></div>
+
+    <pre id="code-overlay"><code id="code-text"></code><span id="cursor">&#9608;</span></pre>
+
+    <div id="top-bar">
+      <a href="paint.html" class="top-link">Mode peinture</a>
+      <a href="doc-fr.html" class="top-link">Documentation</a>
+      <span class="lang-switch">
+        <a href="index.html">EN</a>
+        <span class="lang-sep">|</span>
+        <a href="index-fr.html" class="lang-active">FR</a>
+      </span>
+    </div>
+
+    <div id="drop-zone">
+      <h1>PixelScore</h1>
+      <p class="tagline">glissez une image pour composer</p>
+      <input type="file" id="file-input" accept="image/*" hidden>
+      <button id="choose-btn">Choisir un fichier</button>
+      <p class="hint">ou glissez une image n'importe ou sur la page</p>
+    </div>
+
+    <div id="info-bar" hidden>
+      <span id="info-text"></span>
+    </div>
+
+    <div id="controls" hidden>
+      <button id="play-btn">&#9654; Jouer</button>
+      <label>BPM <input id="bpm" type="range" min="60" max="140" value="100"><span id="bpm-val">100</span></label>
+      <label>Densite <input id="density" type="range" min="0" max="100" value="60"></label>
+      <button id="new-btn">Nouvelle image</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/tone@15.0.4/build/Tone.js"></script>
+  <script src="scales.js"></script>
+  <script src="analyzer.js"></script>
+  <script src="profile.js"></script>
+  <script src="sonifier.js"></script>
+  <script src="codewriter.js"></script>
+  <script src="visuals.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
